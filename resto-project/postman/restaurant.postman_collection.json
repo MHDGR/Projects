@@ -1,0 +1,151 @@
+{
+  "info": {
+    "name": "Restaurant API (Laravel 10)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api" },
+    { "key": "token", "value": "" },
+    { "key": "food_id", "value": "" },
+    { "key": "user_id", "value": "" },
+    { "key": "order_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "کاربران",
+      "item": [
+        {
+          "name": "1 - ثبت‌نام کاربر (عمومی)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const j = pm.response.json();",
+            "if (j.data) { pm.collectionVariables.set('user_id', j.data.id); }"
+          ] } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"first_name\": \"مهدی\",\n  \"last_name\": \"خسروی\",\n  \"email\": \"mehdi@test.com\",\n  \"phone\": \"09331234567\",\n  \"address\": \"نیشابور\",\n  \"birth_date\": \"1992-08-14\",\n  \"password\": \"password123\"\n}" },
+            "url": "{{base_url}}/users"
+          }
+        },
+        {
+          "name": "2 - ورود (ذخیره توکن)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const j = pm.response.json();",
+            "if (j.token) { pm.collectionVariables.set('token', j.token); }"
+          ] } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"email\": \"mehdi@test.com\",\n  \"password\": \"password123\"\n}" },
+            "url": "{{base_url}}/login"
+          }
+        },
+        {
+          "name": "3 - لیست کاربران",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{base_url}}/users" }
+        },
+        {
+          "name": "4 - نمایش پروفایل خود",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{base_url}}/users/{{user_id}}" }
+        },
+        {
+          "name": "5 - ویرایش پروفایل خود",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"address\": \"تهران، میدان ونک\"\n}" },
+            "url": "{{base_url}}/users/{{user_id}}"
+          }
+        },
+        {
+          "name": "6 - خروج",
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{base_url}}/logout" }
+        }
+      ]
+    },
+    {
+      "name": "غذاها",
+      "item": [
+        {
+          "name": "1 - لیست منو (عمومی)",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{base_url}}/foods" }
+        },
+        {
+          "name": "2 - ایجاد غذا (توکن)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const j = pm.response.json();",
+            "if (j.data) { pm.collectionVariables.set('food_id', j.data.id); }"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"name\": \"کتلت\",\n  \"description\": \"با سیب زمینی سرخ‌شده\",\n  \"price\": 120000,\n  \"is_available\": true\n}" },
+            "url": "{{base_url}}/foods"
+          }
+        },
+        {
+          "name": "3 - نمایش یک غذا (عمومی)",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{base_url}}/foods/{{food_id}}" }
+        },
+        {
+          "name": "4 - ویرایش غذا (توکن)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"price\": 135000,\n  \"is_available\": false\n}" },
+            "url": "{{base_url}}/foods/{{food_id}}"
+          }
+        },
+        {
+          "name": "5 - حذف غذا (توکن)",
+          "request": { "method": "DELETE", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{base_url}}/foods/{{food_id}}" }
+        }
+      ]
+    },
+    {
+      "name": "سفارش‌ها (توکن)",
+      "item": [
+        {
+          "name": "1 - ثبت سفارش",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const j = pm.response.json();",
+            "if (j.data) { pm.collectionVariables.set('order_id', j.data.id); }"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"items\": [\n    { \"food_id\": 1, \"quantity\": 2 },\n    { \"food_id\": 3, \"quantity\": 1 }\n  ],\n  \"discount\": 20000,\n  \"tax\": 10000\n}" },
+            "url": "{{base_url}}/orders"
+          }
+        },
+        {
+          "name": "2 - لیست سفارش‌های من",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{base_url}}/orders" }
+        },
+        {
+          "name": "3 - نمایش سفارش",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{base_url}}/orders/{{order_id}}" }
+        },
+        {
+          "name": "4 - ویرایش سفارش (تغییر اقلام و وضعیت)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"items\": [\n    { \"food_id\": 2, \"quantity\": 1 }\n  ],\n  \"status\": \"paid\"\n}" },
+            "url": "{{base_url}}/orders/{{order_id}}"
+          }
+        },
+        {
+          "name": "5 - حذف سفارش",
+          "request": { "method": "DELETE", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{base_url}}/orders/{{order_id}}" }
+        }
+      ]
+    }
+  ]
+}
